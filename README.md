@@ -2,14 +2,14 @@
 
 Two basic synchronous microservices with CRUD operations:
 - `company-service` manages companies
-- `employee-service` manages employees and calls `company-service` synchronously using `RestTemplate`
+- `employee-service` manages employees and calls `company-service` using `WebClient`
 
 ## Tech Used
 - Spring Boot 3
 - Spring Web
 - Spring Data JPA
 - Spring Validation
-- RestTemplate
+- WebClient
 - Java Record DTOs
 - Lombok
 - PostgreSQL database
@@ -63,7 +63,7 @@ Note: Make sure PostgreSQL is running locally on port 5432 with username `postgr
 | (Postman)    |  CRUD  | :8082              |  CRUD  |                           |
 +--------------+        +---------+----------+        +---------------------------+
                                   |
-                                  | synchronous call (RestTemplate)
+                                  | WebClient call
                                   v
                        +--------------------+        +---------------------------+
                        | company-service    | -----> | company PostgreSQL DB     |
@@ -94,7 +94,7 @@ Synchronous flow (Get Employee)
 
 3) Employee Service -> CompanyClient -> Company Service
    GET /api/v1/companies/{companyId}
-   (RestTemplate synchronous call)
+   (WebClient call with blocking response for current flow)
 
 4) Employee Service
    Combines employee + company data

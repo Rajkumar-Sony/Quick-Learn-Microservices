@@ -9,7 +9,7 @@ import com.example.employeeservice.exception.ResourceNotFoundException;
 import com.example.employeeservice.repository.EmployeeRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestClientException;
+import org.springframework.web.reactive.function.client.WebClientException;
 
 import java.util.List;
 import java.util.Objects;
@@ -52,7 +52,7 @@ public class EmployeeServiceImpl implements EmployeeService {
                     CompanySummary company = null;
                     try {
                         company = companyClient.getCompanyById(employee.getCompanyId());
-                    } catch (ResourceNotFoundException | RestClientException ignored) {
+                    } catch (ResourceNotFoundException | WebClientException ignored) {
                         // Return employee data even if company lookup is unavailable.
                     }
                     return mapToResponse(employee, company);
