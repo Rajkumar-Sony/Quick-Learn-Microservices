@@ -4,14 +4,12 @@ import com.example.employeeservice.dto.CompanySummary;
 import com.example.employeeservice.exception.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.RequestEntity;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
-import org.springframework.web.client.RestClient;
-import org.springframework.web.client.RestClientResponseException;
+import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.RestClientException;
+import org.springframework.web.client.RestTemplate;
 
-import java.net.URI;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -19,30 +17,24 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class CompanyClient {
 
-    private final RestClient restClient;
+    private final RestTemplate restTemplate;
 
     @Value("${company.service.base-url}")
     private String companyServiceBaseUrl;
 
     public CompanySummary getCompanyById(Long companyId) {
-        URI uri = Objects.requireNonNull(URI.create(companyServiceBaseUrl + "/api/v1/companies/" + companyId));
-        RequestEntity<Void> requestEntity = RequestEntity.get(uri).build();
+        String url = companyServiceBaseUrl + "/api/v1/companies/{companyId}";
 
         try {
-            ResponseEntity<CompanySummary> response = restClient.method(Objects.requireNonNull(requestEntity.getMethod(), "HTTP method must not be null"))
-                    .uri(Objects.requireNonNull(requestEntity.getUrl()))
-                    .headers(headers -> headers.addAll(requestEntity.getHeaders()))
-                    .retrieve()
-                    .toEntity(CompanySummary.class);
+            ResponseEntity<CompanySummary> response = restTemplate.getForEntity(url, CompanySummary.class, companyId);
 
             return Optional.ofNullable(response)
                     .map(ResponseEntity::getBody)
                     .orElseThrow(() -> new ResourceNotFoundException("Company not found with id: " + companyId));
-        } catch (RestClientResponseException ex) {
-            if (ex.getStatusCode().value() == HttpStatus.NOT_FOUND.value()) {
-                throw new ResourceNotFoundException("Company not found with id: " + companyId);
-            }
-            throw ex;
+        } catch (HttpClientErrorException.NotFound ex) {
+            throw new ResourceNotFoundException("Company not found with id: " + companyId);
+        } catch (RestClientException ex) {
+            throw new RuntimeException("Failed to fetch company with id: " + companyId, ex);
         }
     }
 }
