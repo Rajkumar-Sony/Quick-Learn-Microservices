@@ -1,0 +1,94 @@
+services:
+  company-db:
+    image: postgres:15-alpine
+    container_name: company-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: companydb
+    ports:
+      - "5432:5432"
+    volumes:
+      - company-db-volume:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - microservices-network
+
+  employee-db:
+    image: postgres:15-alpine
+    container_name: employee-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: employeedb
+    ports:
+      - "5433:5432"
+    volumes:
+      - employee-db-volume:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - microservices-network
+
+  company-service:
+    build:
+      context: .
+      dockerfile: company-service/Dockerfile
+    container_name: company-service
+    ports:
+      - "8081:8081"
+    environment:
+      - DB_HOST=company-db
+      - DB_PORT=5432
+      - DB_NAME_COMPANY=companydb
+      - DB_USER=postgres
+      - DB_PASSWORD=postgres
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8081/api/v1/companies >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    depends_on:
+      company-db:
+        condition: service_healthy
+    networks:
+      - microservices-network
+
+  employee-service:
+    build:
+      context: .
+      dockerfile: employee-service/Dockerfile
+    container_name: employee-service
+    ports:
+      - "8082:8082"
+    environment:
+      - DB_HOST=employee-db
+      - DB_PORT=5432
+      - DB_NAME_EMPLOYEE=employeedb
+      - DB_USER=postgres
+      - DB_PASSWORD=postgres
+      - COMPANY_SERVICE_HOST=company-service
+    depends_on:
+      company-service:
+        condition: service_healthy
+      employee-db:
+        condition: service_healthy
+    restart: on-failure
+    networks:
+      - microservices-network
+
+volumes:
+  company-db-volume:
+  employee-db-volume:
+
+networks:
+  microservices-network:
+    driver: bridge

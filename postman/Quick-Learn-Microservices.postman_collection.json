@@ -1,0 +1,284 @@
+{
+  "info": {
+    "_postman_id": "3f8f79a3-2bb4-4da7-b1e5-b2be6f5f4d23",
+    "name": "Quick Learn - Employee & Company Microservices",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "CRUD collection for company-service and employee-service (Spring Boot)."
+  },
+  "variable": [
+    {
+      "key": "companyBaseUrl",
+      "value": "http://localhost:8081"
+    },
+    {
+      "key": "employeeBaseUrl",
+      "value": "http://localhost:8082"
+    },
+    {
+      "key": "companyId",
+      "value": "1"
+    },
+    {
+      "key": "employeeId",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "Company API v1",
+      "item": [
+        {
+          "name": "Create Company",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Acme Inc\",\n  \"address\": \"New York\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{companyBaseUrl}}/api/v1/companies",
+              "host": [
+                "{{companyBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "companies"
+              ]
+            },
+            "description": "Create a company"
+          }
+        },
+        {
+          "name": "Get Company By Id",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{companyBaseUrl}}/api/v1/companies/{{companyId}}",
+              "host": [
+                "{{companyBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "companies",
+                "{{companyId}}"
+              ]
+            },
+            "description": "Get one company"
+          }
+        },
+        {
+          "name": "Get All Companies",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{companyBaseUrl}}/api/v1/companies",
+              "host": [
+                "{{companyBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "companies"
+              ]
+            },
+            "description": "List companies"
+          }
+        },
+        {
+          "name": "Update Company",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Acme Updated\",\n  \"address\": \"San Francisco\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{companyBaseUrl}}/api/v1/companies/{{companyId}}",
+              "host": [
+                "{{companyBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "companies",
+                "{{companyId}}"
+              ]
+            },
+            "description": "Update company"
+          }
+        },
+        {
+          "name": "Delete Company",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{companyBaseUrl}}/api/v1/companies/{{companyId}}",
+              "host": [
+                "{{companyBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "companies",
+                "{{companyId}}"
+              ]
+            },
+            "description": "Delete company"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Employee API v1",
+      "item": [
+        {
+          "name": "Create Employee",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"John Doe\",\n  \"email\": \"john.doe@acme.com\",\n  \"companyId\": {{companyId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{employeeBaseUrl}}/api/v1/employees",
+              "host": [
+                "{{employeeBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "employees"
+              ]
+            },
+            "description": "Create employee (valid companyId required)"
+          }
+        },
+        {
+          "name": "Get Employee By Id",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{employeeBaseUrl}}/api/v1/employees/{{employeeId}}",
+              "host": [
+                "{{employeeBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "employees",
+                "{{employeeId}}"
+              ]
+            },
+            "description": "Get one employee with company summary"
+          }
+        },
+        {
+          "name": "Get All Employees",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{employeeBaseUrl}}/api/v1/employees",
+              "host": [
+                "{{employeeBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "employees"
+              ]
+            },
+            "description": "List all employees"
+          }
+        },
+        {
+          "name": "Update Employee",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"John Updated\",\n  \"email\": \"john.updated@acme.com\",\n  \"companyId\": {{companyId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{employeeBaseUrl}}/api/v1/employees/{{employeeId}}",
+              "host": [
+                "{{employeeBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "employees",
+                "{{employeeId}}"
+              ]
+            },
+            "description": "Update employee"
+          }
+        },
+        {
+          "name": "Delete Employee",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{employeeBaseUrl}}/api/v1/employees/{{employeeId}}",
+              "host": [
+                "{{employeeBaseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "employees",
+                "{{employeeId}}"
+              ]
+            },
+            "description": "Delete employee"
+          }
+        }
+      ]
+    }
+  ]
+}
